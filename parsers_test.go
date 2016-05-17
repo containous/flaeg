@@ -32,9 +32,11 @@ func TestSliceStringsSet(t *testing.T) {
 		if err := slice2.Set(str); err != nil {
 			t.Fatalf("Error :%s", err)
 		}
+
 		if !reflect.DeepEqual(slice2, check) {
 			t.Fatalf("Expected:%s\ngot:%s", check, slice2)
 		}
+		slice2 = check
 	}
 }
 
