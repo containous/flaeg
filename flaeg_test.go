@@ -2353,6 +2353,81 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 }
 
+func TestCommandHidden(t *testing.T) {
+	// INIT
+	rootConfig := newConfiguration()
+	rootDefaultPointers := newDefaultPointersConfiguration()
+	args := []string{
+		"--help",
+	}
+
+	// root command
+	rootCmd := &Command{
+		Name: "flaegtest",
+		Description: `flaegtest is a test program made to test flaeg library.
+Complete documentation is available at https://github.com/containous/flaeg`,
+		Config:                rootConfig,
+		DefaultPointersConfig: rootDefaultPointers,
+		Run: func() error {
+			return nil
+		},
+	}
+
+	// hidden command
+	hiddenDescription := "The Hidden command"
+	versionConfig := &VersionConfig{Version: "0.1"}
+	secretCmd := &Command{
+		Name:                  "secret",
+		Description:           hiddenDescription,
+		Config:                versionConfig,
+		DefaultPointersConfig: versionConfig,
+		HideHelp:              true,
+		Run: func() error {
+			return nil
+		},
+	}
+
+	// TEST
+	// init flaeg
+	flaeg := New(rootCmd, args)
+	// add custom parser to flaeg
+	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
+	// add command Version
+	flaeg.AddCommand(secretCmd)
+
+	// catch stdout
+	backupStdout := os.Stdout
+	defer func() {
+		os.Stdout = backupStdout
+	}()
+	r, w, _ := os.Pipe()
+	os.Stdout = w
+
+	// run test
+	if err := flaeg.Run(); err == nil || err != pflag.ErrHelp {
+		t.Errorf("Expected Error :help requested got Error : %v", err)
+	}
+
+	// read and restore stdout
+	err := w.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := ioutil.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	os.Stdout = backupStdout
+
+	output := string(out)
+	fmt.Println(output)
+
+	if strings.Contains(output, hiddenDescription) {
+		t.Errorf("The command must be hidden is th console: %s", output)
+	}
+}
+
 // Test Commands feature with root and version commands
 func TestCommandVersionUnknownCommand(t *testing.T) {
 	// INIT
