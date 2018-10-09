@@ -45,7 +45,7 @@ type ServerInfo struct {
 	Load64 int64  `description:"Server load"`       // int64 type field, same description just to be sure it works
 }
 type DatabaseInfo struct {
-	ServerInfo             //Go through anonymous field
+	ServerInfo             // Go through anonymous field
 	ConnectionMax   uint   `long:"comax" description:"Number max of connections on database"` // uint type field, long flag "--comax"
 	ConnectionMax64 uint64 `description:"Number max of connections on database"`              // uint64 type field, same description just to be sure it works
 }
@@ -713,7 +713,7 @@ func TestParseArgsAll(t *testing.T) {
 	check["db.connectionmax64"] = &uint64Parser
 	check["owner"] = &boolParser
 	check["owner.name"] = &boolParser
-	timeParser.Set("2016-04-20T17:39:00Z")
+	_ = timeParser.Set("2016-04-20T17:39:00Z")
 	check["owner.dob"] = &timeParser
 	float64Parser.SetValue(0.222)
 	check["owner.rate"] = &float64Parser
@@ -873,7 +873,7 @@ func TestGetDefaultValueInitConfigNoDefault(t *testing.T) {
 		Timeout: parse.Duration(time.Millisecond),
 	}
 	defPointerConfig := &Configuration{
-		Db: nil, //If pointer field is nil, default value will be go default value
+		Db: nil, // If pointer field is nil, default value will be go default value
 		// Owner is not initialized, default value will be go default value
 	}
 	defaultValMap := make(map[string]reflect.Value)
@@ -1060,7 +1060,7 @@ func TestFillStructRecursiveNoConfigNoDefaultAllValmap(t *testing.T) {
 	valMap["db.connectionmax64"] = &uint64Parser
 	valMap["owner"] = &boolParser
 	valMap["owner.name"] = &boolParser
-	timeParser.Set("2016-04-20T17:39:00Z")
+	_ = timeParser.Set("2016-04-20T17:39:00Z")
 	valMap["owner.dob"] = &timeParser
 	float64Parser.SetValue(0.222)
 	valMap["owner.rate"] = &float64Parser
@@ -1446,7 +1446,7 @@ func TestFillStructRecursiveNoConfigAllDefaultSomeValmap(t *testing.T) {
 	valMap["timeout"] = &durationParser
 	boolParser.SetValue(true)
 	valMap["db"] = &boolParser
-	timeParser.Set("2016-04-20T17:39:00Z")
+	_ = timeParser.Set("2016-04-20T17:39:00Z")
 	valMap["owner.dob"] = &timeParser
 	float64Parser.SetValue(0.222)
 	valMap["owner.rate"] = &float64Parser
@@ -1925,7 +1925,7 @@ func TestPrintErrorInvalidArgument(t *testing.T) {
 	checkErr := "invalid argument"
 	_, err := parseArgs(args, flagMap, parsers)
 	if err != nil && strings.Contains(err.Error(), checkErr) {
-		PrintError(err, flagMap, defaultValMap, parsers)
+		_ = PrintError(err, flagMap, defaultValMap, parsers)
 	} else {
 		t.Errorf("Expected Error : invalid argument got Error : %s", err)
 	}
@@ -1966,7 +1966,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Config:                config,
 		DefaultPointersConfig: defaultPointers,
 		Run: func() error {
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2018,7 +2018,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		DefaultPointersConfig: rootDefaultPointers,
 		Run: func() error {
 			fmt.Printf("Run with config :\n%+v\n", rootConfig)
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2040,7 +2040,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Config:                versionConfig,
 		DefaultPointersConfig: versionConfig,
 		Run: func() error {
-			//CHECK
+			// CHECK
 			if versionConfig.Version != "0.1" {
 				return fmt.Errorf("expected 0.1 got %s", versionConfig.Version)
 			}
@@ -2083,7 +2083,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		DefaultPointersConfig: rootDefaultPointers,
 		Run: func() error {
 			fmt.Printf("Run with config :\n%+v\n", rootConfig)
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2105,7 +2105,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Config:                versionConfig,
 		DefaultPointersConfig: versionConfig,
 		Run: func() error {
-			//CHECK
+			// CHECK
 			if versionConfig.Version != "2.2beta" {
 				return fmt.Errorf("expected 2.2beta got %s", versionConfig.Version)
 			}
@@ -2148,7 +2148,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Run: func() error {
 			fmt.Printf("Run with config :\n%+v\n", rootConfig)
 
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2209,7 +2209,7 @@ func TestSeveralCommandsDashArg(t *testing.T) {
 	rootDefaultPointers := newDefaultPointersConfiguration()
 	versionConfig := &VersionConfig{"0.1"}
 	args := []string{
-		"-", //dash arg
+		"-", // dash arg
 	}
 
 	// root command
@@ -2276,7 +2276,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		DefaultPointersConfig: rootDefaultPointers,
 		Run: func() error {
 			fmt.Printf("Run with config :\n%+v\n", rootConfig)
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2356,7 +2356,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Run: func() error {
 			fmt.Printf("Run with config :\n%+v\n", rootConfig)
 
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2418,7 +2418,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Run: func() error {
 			fmt.Printf("Run with config :\n%+v\n", rootConfig)
 
-			//CHECK
+			// CHECK
 			check := newConfiguration()
 			check.LogLevel = "INFO"
 			check.Db = newDefaultPointersConfiguration().Db
@@ -2442,7 +2442,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 		Run: func() error {
 			fmt.Printf("Version %s \n", versionConfig.Version)
 
-			//CHECK
+			// CHECK
 			if versionConfig.Version != "2.2beta" {
 				return fmt.Errorf("expected 2.2beta got %s", versionConfig.Version)
 			}

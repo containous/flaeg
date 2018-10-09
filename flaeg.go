@@ -534,7 +534,7 @@ func printFlagsDescriptionsDefaultValues(flagMap map[string]reflect.StructField,
 		}
 	}
 
-	//add help flag
+	// add help flag
 	shortFlagsWithDash = append(shortFlagsWithDash, "-h,")
 	flagsWithDash = append(flagsWithDash, "--help")
 	descriptions = append(descriptions, "Print Help (this message) and exit")
@@ -591,7 +591,7 @@ func PrintErrorWithCommand(err error, flagMap map[string]reflect.StructField, de
 // a map of custom parsers could be use
 type Flaeg struct {
 	calledCommand *Command
-	commands      []*Command ///rootCommand is th fist one in this slice
+	commands      []*Command // rootCommand is th fist one in this slice
 	args          []string
 	commandArgs   []string
 	customParsers map[reflect.Type]parse.Parser
