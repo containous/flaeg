@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/containous/flaeg/parse"
+	"github.com/ogier/pflag"
 )
 
 // ConfigurationWithRepeatedStruct is struct which contains repeated struct
@@ -1736,7 +1737,10 @@ func TestLoadInitConfigAllDefaultSomeFlagErrorParser(t *testing.T) {
 	}
 
 	// catch stdout
-	rescueStdout := os.Stdout
+	backupStdout := os.Stdout
+	defer func() {
+		os.Stdout = backupStdout
+	}()
 	_, w, _ := os.Pipe()
 	os.Stdout = w
 
@@ -1752,7 +1756,7 @@ func TestLoadInitConfigAllDefaultSomeFlagErrorParser(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	os.Stdout = rescueStdout
+	os.Stdout = backupStdout
 
 	// check continue on error
 	check := newConfiguration()
@@ -1917,7 +1921,10 @@ func TestPrintErrorInvalidArgument(t *testing.T) {
 	}
 
 	// catch stdout
-	rescueStdout := os.Stdout
+	backupStdout := os.Stdout
+	defer func() {
+		os.Stdout = backupStdout
+	}()
 	r, w, _ := os.Pipe()
 	os.Stdout = w
 
@@ -1936,8 +1943,11 @@ func TestPrintErrorInvalidArgument(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out, _ := ioutil.ReadAll(r)
-	os.Stdout = rescueStdout
+	out, err := ioutil.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = backupStdout
 
 	// check
 	if !strings.Contains(string(out), checkErr) {
@@ -2034,7 +2044,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 
 	// version command
-	VersionConfig := &Command{
+	versionCmd := &Command{
 		Name:                  "version",
 		Description:           `Print version`,
 		Config:                versionConfig,
@@ -2054,7 +2064,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	// add custom parser to flaeg
 	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
 	// add command Version
-	flaeg.AddCommand(VersionConfig)
+	flaeg.AddCommand(versionCmd)
 
 	// run test
 	if err := flaeg.Run(); err != nil {
@@ -2099,7 +2109,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 
 	// version command
-	VersionConfig := &Command{
+	versionCmd := &Command{
 		Name:                  "version",
 		Description:           `Print version`,
 		Config:                versionConfig,
@@ -2119,7 +2129,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	// add custom parser to flaeg
 	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
 	// add command Version
-	flaeg.AddCommand(VersionConfig)
+	flaeg.AddCommand(versionCmd)
 
 	// run test
 	if err := flaeg.Run(); err != nil {
@@ -2164,7 +2174,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 
 	// version command
-	VersionConfig := &Command{
+	versionCmd := &Command{
 		Name:                  "version",
 		Description:           `Print version`,
 		Config:                versionConfig,
@@ -2181,16 +2191,18 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	// add custom parser to flaeg
 	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
 	// add command Version
-	flaeg.AddCommand(VersionConfig)
+	flaeg.AddCommand(versionCmd)
 
 	// catch stdout
-	rescueStdout := os.Stdout
+	backupStdout := os.Stdout
+	defer func() {
+		os.Stdout = backupStdout
+	}()
 	_, w, _ := os.Pipe()
 	os.Stdout = w
 
-	checkErr := "help requested"
 	// run test
-	if err := flaeg.Run(); err == nil || !strings.Contains(err.Error(), checkErr) {
+	if err := flaeg.Run(); err == nil || err != pflag.ErrHelp {
 		t.Errorf("Expected Error :help requested got Error : %v", err)
 	}
 
@@ -2199,7 +2211,6 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	if err != nil {
 		t.Fatal(err)
 	}
-	os.Stdout = rescueStdout
 }
 
 // Test Commands feature with root and version commands
@@ -2232,7 +2243,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 
 	// version command
-	VersionConfig := &Command{
+	versionCmd := &Command{
 		Name:                  "version",
 		Description:           `Print version`,
 		Config:                versionConfig,
@@ -2249,7 +2260,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	// add custom parser to flaeg
 	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
 	// add command Version
-	flaeg.AddCommand(VersionConfig)
+	flaeg.AddCommand(versionCmd)
 
 	// run test
 	if err := flaeg.Run(); err != nil {
@@ -2292,7 +2303,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 
 	// version command
-	VersionConfig := &Command{
+	versionCmd := &Command{
 		Name:                  "version",
 		Description:           `Print version`,
 		Config:                versionConfig,
@@ -2309,15 +2320,18 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	// add custom parser to flaeg
 	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
 	// add command Version
-	flaeg.AddCommand(VersionConfig)
+	flaeg.AddCommand(versionCmd)
 
 	// catch stdout
-	rescueStdout := os.Stdout
+	backupStdout := os.Stdout
+	defer func() {
+		os.Stdout = backupStdout
+	}()
 	r, w, _ := os.Pipe()
 	os.Stdout = w
 
 	// run test
-	if err := flaeg.Run(); err == nil || !strings.Contains(err.Error(), "help requested") {
+	if err := flaeg.Run(); err == nil || err != pflag.ErrHelp {
 		t.Errorf("Expected Error :help requested got Error : %v", err)
 	}
 
@@ -2326,10 +2340,15 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, _ := ioutil.ReadAll(r)
-	os.Stdout = rescueStdout
 
-	if !strings.Contains(string(out), "flaegtest is a test program made to test flaeg library") {
+	out, err := ioutil.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	os.Stdout = backupStdout
+
+	if !strings.Contains(string(out), "flaegtest is a test program made to test flaeg library.") {
 		t.Errorf("Expected root command help")
 	}
 }
@@ -2372,7 +2391,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	}
 
 	// version command
-	VersionConfig := &Command{
+	versionCmd := &Command{
 		Name:                  "version",
 		Description:           `Print version`,
 		Config:                versionConfig,
@@ -2390,7 +2409,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	// add custom parser to flaeg
 	flaeg.AddParser(reflect.TypeOf([]ServerInfo{}), &sliceServerValue{})
 	// add command Version
-	flaeg.AddCommand(VersionConfig)
+	flaeg.AddCommand(versionCmd)
 
 	// run test
 	if err := flaeg.Run(); err == nil || (!strings.Contains(err.Error(), "not found") && !strings.Contains(err.Error(), "Command")) {
@@ -2764,7 +2783,10 @@ func TestTypoPrintHelp(t *testing.T) {
 	}
 
 	// catch stdout
-	rescueStdout := os.Stdout
+	backupStdout := os.Stdout
+	defer func() {
+		os.Stdout = backupStdout
+	}()
 	r, w, _ := os.Pipe()
 	os.Stdout = w
 
@@ -2780,8 +2802,12 @@ func TestTypoPrintHelp(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out, _ := ioutil.ReadAll(r)
-	os.Stdout = rescueStdout
+	out, err := ioutil.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = backupStdout
+
 	// check
 	const listFlagCheck = `LoooooooooooooooooooooooooooooooooooooongFieldNameAndLongDescription has a very looooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong description`
 
