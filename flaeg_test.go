@@ -770,7 +770,7 @@ func TestParseArgsErrorNoParser(t *testing.T) {
 
 	// check
 	if err != ErrParserNotFound {
-		t.Errorf("Expexted error '%v' got '%v'", ErrParserNotFound, err)
+		t.Errorf("Expected error '%v' got '%v'", ErrParserNotFound, err)
 	}
 
 	// check continue on error
@@ -1743,7 +1743,7 @@ func TestLoadInitConfigAllDefaultSomeFlagErrorParser(t *testing.T) {
 	// TEST
 	err := Load(config, defaultPointers, args)
 	if err != ErrParserNotFound {
-		t.Errorf("Expexted error %s\ngot %s", ErrParserNotFound, err)
+		t.Errorf("Expected error %s\ngot %s", ErrParserNotFound, err)
 	}
 
 	// read and restore stdout
@@ -1941,7 +1941,7 @@ func TestPrintErrorInvalidArgument(t *testing.T) {
 
 	// check
 	if !strings.Contains(string(out), checkErr) {
-		t.Errorf("Expexted error %s\ngot %s", checkErr, out)
+		t.Errorf("Expected error %s\ngot %s", checkErr, out)
 	}
 }
 
@@ -2330,7 +2330,7 @@ Complete documentation is available at https://github.com/containous/flaeg`,
 	os.Stdout = rescueStdout
 
 	if !strings.Contains(string(out), "flaegtest is a test program made to test flaeg library") {
-		t.Errorf("Expexted root command help")
+		t.Errorf("Expected root command help")
 	}
 }
 
@@ -2786,6 +2786,6 @@ func TestTypoPrintHelp(t *testing.T) {
 	const listFlagCheck = `LoooooooooooooooooooooooooooooooooooooongFieldNameAndLongDescription has a very looooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong description`
 
 	if strings.Contains(string(out), listFlagCheck) {
-		t.Errorf("Expexted help description splitted on many line")
+		t.Errorf("Expected help description splitted on many line")
 	}
 }
