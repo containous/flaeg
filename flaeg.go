@@ -396,6 +396,7 @@ type Command struct {
 	DefaultPointersConfig interface{} // TODO: case DefaultPointersConfig is nil
 	Run                   func() error
 	Metadata              map[string]string
+	HideHelp              bool
 }
 
 // LoadWithCommand initializes config : struct fields given by reference, with args : arguments.
@@ -456,13 +457,15 @@ Flags:
 		SubCommands     map[string]string
 	}
 	tempStruct := TempStruct{}
-	if cmd != nil {
+	if cmd != nil && !cmd.HideHelp {
 		tempStruct.ProgName = cmd.Name
 		tempStruct.ProgDescription = cmd.Description
 		tempStruct.SubCommands = map[string]string{}
 		if len(subCmd) > 1 && cmd == subCmd[0] {
 			for _, c := range subCmd[1:] {
-				tempStruct.SubCommands[c.Name] = c.Description
+				if !c.HideHelp {
+					tempStruct.SubCommands[c.Name] = c.Description
+				}
 			}
 		}
 	} else {
@@ -539,6 +542,7 @@ func printFlagsDescriptionsDefaultValues(flagMap map[string]reflect.StructField,
 
 	return displayTab(output, shortFlagsWithDash, flagsWithDash, descriptions, defaultValues)
 }
+
 func split(str string, width int) []string {
 	if len(str) > width {
 		index := strings.LastIndex(str[:width], " ")
@@ -657,7 +661,7 @@ func (f *Flaeg) findCommandWithCommandArgs() (*Command, []string, error) {
 	commandName, f.commandArgs = splitArgs(f.args)
 	if len(commandName) > 0 {
 		for _, command := range f.commands {
-			if commandName == command.Name {
+			if commandName == command.Name && !command.HideHelp {
 				f.calledCommand = command
 				return f.calledCommand, f.commandArgs, nil
 			}
